@@ -64,3 +64,37 @@ test('exit requires the stage guardian; spawn stops at quota and scales within a
   assert(Number.isFinite(g('hpScale()')));
   assert.equal(g('quota'),52);
 });
+
+test('monster silhouettes exceed all player heights without extending strike width',()=>{
+ const g=game(),h=JSON.parse(g('JSON.stringify(ACTOR_HEIGHT)'));
+ assert(Math.min(...['ghost','bird','skel','yak','golem'].map(id=>h[id]))>Math.max(h.sword,h.shaman,h.archer));
+ for(const id of ['ghost','bird','skel','yak','golem']){
+  const [w,strikeW,height]=JSON.parse(g(`JSON.stringify([ET.${id}.w,ET.${id}.strikeW,ET.${id}.h])`));
+  assert(w>strikeW && height<h[id] && height>h[id]*.64,id);
+ }
+ assert(h.golem>h.yak&&h.yak>h.skel);
+});
+test('basic attack hits once at the release frame, and dodge cancels a pending hit',()=>{
+ const g=game();
+ g(`startStage();enemies=[];P.x=200;let e=makeEnemy(261,'golem',false);e.born=1;enemies.push(e);P.atkStep=-1;press('atk');updatePlayer(.01)`);
+ assert(g('P.basic')&&g('enemies[0].hp===enemies[0].max'),'wind-up cannot damage');
+ g('updatePlayer(.024);updatePlayer(.026)');
+ assert(g('P.basic')&&g('enemies[0].hp===enemies[0].max'));
+ g('updatePlayer(.012)');
+ assert(g('!P.basic&&enemies[0].hp<enemies[0].max'));
+ const hp=g('enemies[0].hp');
+ g('updatePlayer(.01);updatePlayer(.01)');
+ assert.equal(g('enemies[0].hp'),hp,'no second emission');
+ g("resetCombatInput();press('atk');updatePlayer(.01);dodge();updatePlayer(.09)");
+ assert(!g('P.basic'));assert.equal(g('enemies[0].hp'),hp,'cancelled hit cannot damage');
+});
+test('archer and shaman launch one projectile after anticipation',()=>{
+ for (const kind of ['archer','shaman']){
+  const g=game();
+  g(`loadClass('${kind}');startStage();enemies=[];press('atk');updatePlayer(.01)`);
+  assert(g('P.basic')&&g('projs.length')===0);
+  g('updatePlayer(.035);updatePlayer(.04)');
+  assert.equal(g('projs.length'),1,kind);
+  assert.equal(g('P.basic'),null);
+ }
+});
