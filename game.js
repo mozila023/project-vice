@@ -1129,14 +1129,18 @@ function drawBG(){let im=scene==='town'?IMG.town:IMG[stageBg()[0]];if(!ok(im))im
       if(((i%2)+2)%2){ctx.translate(x+W,0);ctx.scale(-1,1);ctx.drawImage(im,0,sy*fy,sw,hh*fy,0,sy,W,hh);}else ctx.drawImage(im,0,sy*fy,sw,hh*fy,x,sy,W,hh);ctx.restore();}};
   const sc=1.3,fw=W*sc,fh=H*sc,par=(fw-W)*Math.min(1,camX/Math.max(1,WORLD_W-W));ctx.drawImage(im,0,0,sw,sh,-par,H-fh,fw,fh);tile(camX,398,H-398);
   const g=ctx.createLinearGradient(0,388,0,412);g.addColorStop(0,'rgba(20,10,30,0)');g.addColorStop(.5,'rgba(20,10,30,.45)');g.addColorStop(1,'rgba(20,10,30,0)');ctx.fillStyle=g;ctx.fillRect(0,388,W,24);}
-function drawPortal(){const x=portalX,on=scene==='town'||stageExitReady();const y=GY-95;
-  ctx.save();ctx.translate(x,y);
-  ctx.globalCompositeOperation='lighter';
-  for(let i=0;i<3;i++){ctx.save();ctx.rotate(t0*(i%2?-1.4:1.1)+i);ctx.strokeStyle=on?['#ffd76a','#ff8fc8','#9ef'][i]:'#555';ctx.globalAlpha=on?.8:.35;ctx.lineWidth=6-i;
-    ctx.beginPath();ctx.ellipse(0,0,58+i*10,92+i*8,0,0,Math.PI*1.6);ctx.stroke();ctx.restore();}
-  if(on){const g=ctx.createRadialGradient(0,0,5,0,0,90);g.addColorStop(0,'rgba(255,240,200,.9)');g.addColorStop(1,'rgba(160,80,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,60,95,0,0,7);ctx.fill();}
-  ctx.restore();
-  if(!on)txt(kills<quota?'กำจัดอีก '+(quota-kills)+' ตัว':'โค่นยักษ์หินเปิดประตู',x,y-115,14,'#ccc','center',700);else txt(scene==='town'?'ออกเดินทาง ด่าน '+stage+' →':'↓ ประตูวาร์ป',x,y-115+Math.sin(t0*5)*4,16,'#ffd76a');}
+function drawPortal(){
+ const open=scene==='town'||stageExitReady(),model=globalThis.MahaPortal3D;
+ if(portalX<camX-185||portalX>camX+W+185)return;
+ model?.draw(ctx,{x:portalX,ground:GY,t:t0,open,town:scene==='town',low:lowEffects()});
+ const content=scene==='town'?'ออกเดินทาง · ด่าน '+stage:open?'ประตูวาร์ปเปิดแล้ว':kills<quota?'กำจัดอีก '+(quota-kills)+' ตัว':'โค่นยักษ์หินเพื่อเปิดประตู';
+ const y=GY-253;ctx.save();ctx.font='700 14px system-ui,sans-serif';
+ const tw=ctx.measureText(content).width+33;
+ ctx.beginPath();if(ctx.roundRect)ctx.roundRect(portalX-tw/2,y-20,tw,28,8);else ctx.rect(portalX-tw/2,y-20,tw,28);
+ ctx.fillStyle='rgba(13,13,26,.88)';ctx.fill();ctx.strokeStyle=open?'#8bcae1':'#9e7953';ctx.lineWidth=1;ctx.stroke();
+ txt(content,portalX,y-2,14,open?'#d5f8ff':'#ffe0a9','center',700);
+ ctx.restore();
+}
 function heroRigPose(p){
   let state='idle',progress=0,step=p.atkStep||0;
   const cast=cls!=='sword';
@@ -1679,7 +1683,7 @@ if(/[?&]debug/.test(location.search))window.__sfx=()=>{const t0=performance.now(
   const pcm=new Int16Array(tot*2);let o=0;for(const k of order){const L=SB[k].getChannelData(0),Rr=SB[k].getChannelData(1);for(let i=0;i<L.length;i++){pcm[o++]=L[i]*30000;pcm[o++]=Rr[i]*30000;}o+=Math.floor(sr*.35)*2;}
   const hdr=new DataView(new ArrayBuffer(44));const w=(p,str)=>{for(let i=0;i<4;i++)hdr.setUint8(p+i,str.charCodeAt(i));};w(0,'RIFF');hdr.setUint32(4,36+pcm.byteLength,true);w(8,'WAVE');w(12,'fmt ');hdr.setUint32(16,16,true);hdr.setUint16(20,1,true);hdr.setUint16(22,2,true);hdr.setUint32(24,sr,true);hdr.setUint32(28,sr*4,true);hdr.setUint16(32,4,true);hdr.setUint16(34,16,true);w(36,'data');hdr.setUint32(40,pcm.byteLength,true);
   const all=new Uint8Array(44+pcm.byteLength);all.set(new Uint8Array(hdr.buffer),0);all.set(new Uint8Array(pcm.buffer),44);let bin='';for(let i=0;i<all.length;i+=8192)bin+=String.fromCharCode.apply(null,all.subarray(i,i+8192));return{stats,wav:btoa(bin)};};
-window.MAHA_VERSION='2.0.0';
+window.MAHA_VERSION='2.1.0';
 window.__dbg=()=>({drops:drops.length,bag:bag.length,eq:Object.values(eq).filter(Boolean).length,kills,enemies:enemies.length,types:[...new Set(enemies.map(e=>e.type))]});
 function loadClass(c,fresh){cls=c;ORDER=ORDERS[c];SYN=SYNS[c];const sv=fresh?null:readSave(c);
   save=Object.assign({stage:1,chain:CLS[c].def.slice(),found:[]},sv||{});

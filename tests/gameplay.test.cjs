@@ -98,3 +98,10 @@ test('archer and shaman launch one projectile after anticipation',()=>{
   assert.equal(g('P.basic'),null);
  }
 });
+test('walking into the new gate respects boss lock and advances from a cleared stage',()=>{
+ const g=game();
+ g('stage=2;startStage();P.x=portalX;kills=quota;updatePlayer(.016)');
+ assert.equal(g("stage"),2);assert.equal(g("scene"),'stage');
+ g('guardian.dead=true;updatePlayer(.016)');
+ assert.equal(g("stage"),3);assert.equal(g("scene"),'town');
+});
