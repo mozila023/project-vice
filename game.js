@@ -11,9 +11,9 @@ let isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 let dpr=1,view=null,qualityChoice='auto',autoLow=false,slow=0;
 const prefersReducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function lowEffects(){return prefersReducedMotion.matches||qualityChoice==='low'||(qualityChoice==='auto'&&autoLow);}
-try{const q=localStorage.getItem('mahacombo-quality');if(['auto','high','low'].includes(q))qualityChoice=q;}catch{}
+try{const q=localStorage.getItem('anime-demo-mahacombo-quality');if(['auto','high','low'].includes(q))qualityChoice=q;}catch{}
 qualityEl.value=qualityChoice;
-qualityEl.onchange=()=>{qualityChoice=qualityEl.value;autoLow=false;slow=0;try{localStorage.setItem('mahacombo-quality',qualityChoice)}catch{}resize();};
+qualityEl.onchange=()=>{qualityChoice=qualityEl.value;autoLow=false;slow=0;try{localStorage.setItem('anime-demo-mahacombo-quality',qualityChoice)}catch{}resize();};
 const touchButtons=Object.fromEntries([...touchEl.querySelectorAll('[data-k]')].map(b=>[b.dataset.k,b]));
 function resize(){
  const cs=getComputedStyle(document.getElementById('safeIn'));
@@ -115,9 +115,9 @@ const CLS={sword:{n:'นักดาบ',kp:'h_',hp:100,col:'#ff6b5b',desc:'ฟ�
  shaman:{n:'หมอผี',kp:'m_',hp:85,col:'#b98cff',desc:'ร่ายไฟวิญญาณ เรียกผี สาปศัตรู ระยะกลาง',def:['m_orb','m_bell','m_orb']},
  archer:{n:'นักธนู',kp:'a_',hp:90,col:'#7fdc4a',desc:'ยิงไกล ฝนธนู ศรระเบิด ระยะไกลสุด',def:['a_rapid','a_fan','a_rapid']}};
 let cls='sword',ORDER=ORDER_SWORD,SYN=SYN_SWORD;
-function readSave(c){let s=null;try{s=JSON.parse(localStorage.getItem('mahacombo-'+c)||'null');if(!s&&c==='sword')s=JSON.parse(localStorage.getItem('combo-proto')||'null');}catch(e){}return s;}
+function readSave(c){let s=null;try{s=JSON.parse(localStorage.getItem('anime-demo-mahacombo-'+c)||'null');if(!s&&c==='sword')s=JSON.parse(localStorage.getItem('anime-demo-combo-proto')||'null');}catch(e){}return s;}
 let save=Object.assign({stage:1,chain:['slash','upper','dash','slash'],found:[]},readSave('sword')||{});
-function persist(){try{localStorage.setItem('mahacombo-'+cls,JSON.stringify(save));localStorage.setItem('mahacombo-last',cls);}catch(e){}}
+function persist(){try{localStorage.setItem('anime-demo-mahacombo-'+cls,JSON.stringify(save));localStorage.setItem('anime-demo-mahacombo-last',cls);}catch(e){}}
 let stage=save.stage,chain=save.chain.filter(id=>SK[id]),found=new Set(save.found);
 const unlockedN=()=>Math.min(ORDER.length,1+2*stage);
 const needStage=i=>Math.floor((i-1)/2);
@@ -1683,7 +1683,7 @@ if(/[?&]debug/.test(location.search))window.__sfx=()=>{const t0=performance.now(
   const pcm=new Int16Array(tot*2);let o=0;for(const k of order){const L=SB[k].getChannelData(0),Rr=SB[k].getChannelData(1);for(let i=0;i<L.length;i++){pcm[o++]=L[i]*30000;pcm[o++]=Rr[i]*30000;}o+=Math.floor(sr*.35)*2;}
   const hdr=new DataView(new ArrayBuffer(44));const w=(p,str)=>{for(let i=0;i<4;i++)hdr.setUint8(p+i,str.charCodeAt(i));};w(0,'RIFF');hdr.setUint32(4,36+pcm.byteLength,true);w(8,'WAVE');w(12,'fmt ');hdr.setUint32(16,16,true);hdr.setUint16(20,1,true);hdr.setUint16(22,2,true);hdr.setUint32(24,sr,true);hdr.setUint32(28,sr*4,true);hdr.setUint16(32,4,true);hdr.setUint16(34,16,true);w(36,'data');hdr.setUint32(40,pcm.byteLength,true);
   const all=new Uint8Array(44+pcm.byteLength);all.set(new Uint8Array(hdr.buffer),0);all.set(new Uint8Array(pcm.buffer),44);let bin='';for(let i=0;i<all.length;i+=8192)bin+=String.fromCharCode.apply(null,all.subarray(i,i+8192));return{stats,wav:btoa(bin)};};
-window.MAHA_VERSION='2.1.0';
+window.MAHA_VERSION='anime-preview';
 window.__dbg=()=>({drops:drops.length,bag:bag.length,eq:Object.values(eq).filter(Boolean).length,kills,enemies:enemies.length,types:[...new Set(enemies.map(e=>e.type))]});
 function loadClass(c,fresh){cls=c;ORDER=ORDERS[c];SYN=SYNS[c];const sv=fresh?null:readSave(c);
   save=Object.assign({stage:1,chain:CLS[c].def.slice(),found:[]},sv||{});
@@ -1712,9 +1712,9 @@ document.getElementById('bTut').onclick=()=>{activeNpc=null;edEl.classList.remov
 document.getElementById('bMode').onclick=()=>openModeSel(true);
 document.getElementById('bClass').onclick=()=>{saveEq();openClassSel();};
 document.getElementById('bReset').onclick=()=>{const b=document.getElementById('bReset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='กดอีกครั้งเพื่อยืนยัน (ลบเซฟของอาชีพนี้)';return;}
-  try{localStorage.removeItem('mahacombo-'+cls);if(cls==='sword')localStorage.removeItem('combo-proto');}catch(e){}location.reload();};
+  try{localStorage.removeItem('anime-demo-mahacombo-'+cls);if(cls==='sword')localStorage.removeItem('anime-demo-combo-proto');}catch(e){}location.reload();};
 // ===== บทสอนเล่น (ขึ้นหลังเลือกอาชีพ + โหมด ครั้งแรก) =====
-const tutSeen=()=>{try{return localStorage.getItem('mahacombo-tut')==='1';}catch(e){return false;}};
+const tutSeen=()=>{try{return localStorage.getItem('anime-demo-mahacombo-tut')==='1';}catch(e){return false;}};
 const TOUCH_KEYS={move:'◀ ▶',jump:'⤒',atk:'⚔️',dodge:'💨',core:'◆',skill:'★',edit:'☰',skip:'ปุ่ม ข้าม'},DESKTOP_KEYS={move:'A / D',jump:'S',atk:'Z',dodge:'Shift',core:'F',skill:'X',edit:'C',skip:'Esc'};
 const keyLabels=()=>isTouch?TOUCH_KEYS:DESKTOP_KEYS;
 function tutFoe(type,dx,opt){const e=makeEnemy(Math.max(60,Math.min(WORLD_W-60,P.x+dx)),type,false);Object.assign(e,opt||{});e.aggro=true;e.tut=1;enemies.push(e);
@@ -1741,7 +1741,7 @@ function startTutorial(){startStage();WORLD_W=2400;portalX=99999;enemies=[];drop
   tut={i:-1,t:0,moved:0,wait:0,b:{}};nextTut();banner={t:'บทสอนเล่น — '+CLS[cls].n,col:'#ffd76a',life:2,max:2};
   const sk=document.getElementById('tutSkip');if(sk)sk.style.display='block';}
 function nextTut(){tut.i++;tut.t=0;tut.back=0;tut.b=Object.assign({},TS);const st=TSTEPS[tut.i];if(!st)return finishTutorial(false);st._b=TS.fin;if(st.setup)st.setup();}
-function finishTutorial(skipped){try{localStorage.setItem('mahacombo-tut','1');}catch(e){}tut=null;const sk=document.getElementById('tutSkip');if(sk)sk.style.display='none';
+function finishTutorial(skipped){try{localStorage.setItem('anime-demo-mahacombo-tut','1');}catch(e){}tut=null;const sk=document.getElementById('tutSkip');if(sk)sk.style.display='none';
   eeT=0;P.cnt=null;openHub(skipped?'ข้ามบทสอนแล้ว — เปิดดูอีกครั้งได้ที่ C → วิธีเล่น':'🎉 จบบทสอน! จัดคอมโบที่ฤๅษี แล้วออกเดินทางทางขวา');}
 function updateTut(rdt,dt){const T=tut,st=TSTEPS[T.i];if(!st)return;T.t+=rdt;
   if((keys.left||keys.right)&&Math.abs(P.vx)>60)T.moved+=Math.abs(P.vx)*dt;
@@ -1765,8 +1765,22 @@ const titleEl=document.getElementById('title');
 (()=>{const em=document.getElementById('embers');for(let i=0;i<28;i++){const s=document.createElement('span');s.style.left=Math.random()*100+'%';s.style.setProperty('--dx',(Math.random()*120-60)+'px');
   s.style.animationDuration=(5+Math.random()*7)+'s';s.style.animationDelay=(-Math.random()*10)+'s';const z=2+Math.random()*4;s.style.width=s.style.height=z+'px';em.appendChild(s);}})();
 let started=false;
-function startFromTitle(){if(started)return;started=true;ac();musicStart();sTone(220,880,.35,.2,'triangle');setTimeout(()=>sBoom(.5),120);titleEl.style.transition='opacity .5s';titleEl.style.opacity='0';
-  setTimeout(()=>{titleEl.classList.remove('show');openClassSel();},450);}
+function startAnimeDuel(){
+ loadClass('sword',true);mode='easy';stage=2;tut=null;startStage();
+ P.x=238;P.y=GY;P.ihit=0;P.inv=.35;P.face=1;P.core=40;energy=100;
+ const yak=makeEnemy(590,'yak',true);yak.born=1;yak.acd=1.3;enemies=[yak];guardian=null;
+ quota=1;spawnT=1e7;WORLD_W=1380;portalX=1205;
+ banner={t:'นักดาบปะทะยักษ์ · ทดสอบทรงและแสง',col:'#fff0bf',life:1.8,max:1.8};
+ const ed=get('editor');ed?.classList.remove('show');hideMsg();titleEl.classList.remove('show');
+ get('anime-tools').hidden=false;clearControls();
+}
+function startFromTitle(){if(started)return;started=true;ac();musicStart();startAnimeDuel();}
+get('anime-style').onclick=e=>{
+ e.currentTarget.blur();globalThis.MahaAnimeEnabled=globalThis.MahaAnimeEnabled===false;
+ get('anime-style').textContent=globalThis.MahaAnimeEnabled?'ภาพ: อนิเมะเส้นคม':'ภาพ: แบบก่อนหน้า';
+ get('anime-style').setAttribute('aria-pressed',String(globalThis.MahaAnimeEnabled));
+};
+get('anime-retry').onclick=e=>{e.currentTarget.blur();startAnimeDuel();};
 document.getElementById('bStart').onclick=e=>{e.stopPropagation();startFromTitle();};titleEl.onclick=startFromTitle;
 state='title';
 loadAssets(()=>{drawCastPreviews(titleEl);requestAnimationFrame(loop);});

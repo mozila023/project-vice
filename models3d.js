@@ -159,7 +159,7 @@ function gpuPainter(){
 }
 // Smooth z-buffered triangle raster for browsers without WebGL.
 // Colour interpolation is prelit per vertex; the frame cache keeps it off the hot path.
-function softRaster(g,faces,x,y,w,h,res,tint){
+function softRaster(g,faces,x,y,w,h,res,tint,anime=false){
  if(!g.createImageData||!g.putImageData)return false;
  const sw=Math.ceil(w*res),sh=Math.ceil(h*res),image=g.createImageData(sw,sh),pixels=image.data,depth=new Float32Array(sw*sh);
  depth.fill(-1e6);
@@ -172,8 +172,9 @@ function softRaster(g,faces,x,y,w,h,res,tint){
   if(!l){l=[Math.max(0,dot(n,l1)),Math.max(0,dot(n,l2)),.5+.5*n[1],Math.max(0,dot(n,halfway))**25,(1-clamp(dot(n,look),0,1))**2.4];lmap.set(n,l);}
   const base=toRGB(hex),[key,fill,sky,spec,rim]=l,metal=base[0]>145&&base[1]>85&&base[2]<base[1]*.76;
   const v=base.map((c,i)=>{
-   const f=.31+.64*key+.16*fill+.12*sky;
-   const q=clamp(c*f+[7,8,15][i]+[1,.79,.49][i]*spec*(metal?65:32)+[16,25,42][i]*rim,0,255);
+   const level=key+.19*fill+.09*sky;
+   const f=anime?(level>.69?.99:level>.47?.79:.47):.31+.64*key+.16*fill+.12*sky;
+   const q=clamp(c*f+(anime?(level>.47?[11,7,12][i]:[7,7,21][i]):[7,8,15][i])+[1,.79,.49][i]*spec*(metal?65:32)+[16,25,42][i]*rim,0,255);
    return tintRGB?q*.33+tintRGB[i]*.67:q;
   });
   cache.set(n,v);return v;
@@ -203,10 +204,23 @@ function softRaster(g,faces,x,y,w,h,res,tint){
    }
   }
  }
+ if(anime){
+  const offsets=[-1,1,-sw,sw],outline=Math.max(1,Math.round(res*.83));
+  // Alpha and depth, not a CSS drop shadow: the line follows the moving mesh silhouette.
+  for(let row=outline;row<sh-outline;row++)for(let col=outline;col<sw-outline;col++){
+   const k=row*sw+col,j=k*4,d=depth[k];
+   if(d<-999999){
+    if(depth[k-outline]>-999999||depth[k+outline]>-999999||depth[k-sw*outline]>-999999||depth[k+sw*outline]>-999999){pixels[j]=18;pixels[j+1]=14;pixels[j+2]=29;pixels[j+3]=255;}
+   }else if(offsets.some(o=>depth[k+o]>-999999&&d-depth[k+o]>.126)){
+    pixels[j]*=.60;pixels[j+1]*=.55;pixels[j+2]*=.66;
+   }
+  }
+ }
  g.putImageData(image,0,0);return true;
 }
 function baked(id,pose,tint){
- const library=root.MahaCast3D;if(!library||!root.document)return null;
+ const anime=root.MahaAnimeEnabled!==false&&root.MahaAnime?.ids?.includes(id);
+ const library=anime?root.MahaAnime:root.MahaCast3D;if(!library||!root.document)return null;
  pose=pose||{state:'idle',t:0};const low=!!pose.low,step=pose.step||0,v=pose.state||'idle';
  const time=Number.isFinite(pose.t)?pose.t:0;
  const resting=v==='idle'||v==='work'||v==='greet', gait=v==='run', poseRate=low?13:20;
@@ -216,10 +230,10 @@ function baked(id,pose,tint){
  const at=resting?tick/8:gait?tick/14:tick/poseRate;
  const phase=Math.round(clamp(pose.progress||0,0,1)*15);
  const speed=Math.round((pose.speed||0)/100), seed=Math.floor((pose.seed||0)*2)%6;
- const key=[id,v,tick,phase,step%8,speed,seed,low,pose.grounded===false,tint||''].join('|');
+ const key=[anime?'ink':'base',id,v,tick,phase,step%8,speed,seed,low,pose.grounded===false,tint||''].join('|');
  if(cache.has(key)){const a=cache.get(key);cache.delete(key);cache.set(key,a);return a;}
- let gp=gpuPainter();
- const smooth=!!gp||!low;
+ let gp=anime?null:gpuPainter();
+ const smooth=!!gp||!low||anime;
  const m=makeCollector(low,tint,smooth);
  library.build(id,{...pose,t:at,gait:gait?tick/14:pose.gait,progress:phase/15},m);
  if(!m.faces.length)return null;
@@ -229,7 +243,7 @@ function baked(id,pose,tint){
  const c=root.document.createElement('canvas'),res=low?1:1.65;
  c.width=Math.ceil(w*res);c.height=Math.ceil(h*res);
  const g=c.getContext('2d');
- if(!gp?.draw(g,m.faces,x,y,w,h,res,tint)&&!(smooth&&softRaster(g,m.faces,x,y,w,h,res,tint))){
+ if(!gp?.draw(g,m.faces,x,y,w,h,res,tint)&&!(smooth&&softRaster(g,m.faces,x,y,w,h,res,tint,anime))){
  const cast=smooth?makeCollector(low,tint):m;
  if(smooth)library.build(id,{...pose,t:at,gait:gait?tick/14:pose.gait,progress:phase/15},cast);
  g.setTransform(res,0,0,res,-x*res,-y*res);

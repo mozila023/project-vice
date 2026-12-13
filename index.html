@@ -136,10 +136,17 @@ body.immersive{background:#07060c}
 .portrait-game .cls .pic canvas{max-height:68px;max-width:72px}
 .portrait-game .title-cast{inset:34% 3% 22%}.portrait-game .title-cast canvas{width:34%}.portrait-game .title-cast canvas:nth-child(2){width:37%}
 @media(max-height:500px){.fs-control{width:37px;height:34px;font-size:21px}.logo .l1{font-size:clamp(28px,5vw,51px)}.logo .l2{font-size:clamp(36px,7vw,75px)}}
+
+#anime-tools{z-index:12;position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:flex;gap:6px}
+#anime-tools[hidden]{display:none}
+#anime-tools button{border:1px solid #936f5b;color:#fbe3b9;font-size:12px;background:#1b1425f1;box-shadow:0 2px 4px #05030977;padding:7px 9px}
+#anime-style[aria-pressed=true]{border-color:#d29f7a;color:#fff2d0}
+@media (max-height:500px) and (min-width:500px){#anime-tools{left:12px;top:auto;bottom:6px}#anime-tools button{padding:4px 7px}}
 </style>
 </head>
 <body>
 <div id="safeIn" aria-hidden="true"></div>
+<div id="anime-tools" hidden><button id="anime-style" aria-pressed="true" type="button">ภาพ: อนิเมะเส้นคม</button><button id="anime-retry" type="button">เริ่มใหม่</button></div>
 <button id="fullscreen" class="fs-control" type="button" aria-label="เต็มจอ" aria-pressed="false" title="เต็มจอ">⛶</button>
 <div id="portraitHud" hidden><div id="portraitTitle">MAHA COMBO</div>
 <div class="ph-stat"><span id="phHP">HP</span><progress id="barHP" aria-label="พลังชีวิต" max="100" value="100" style="--bar:#ff7886"></progress></div>
@@ -161,10 +168,10 @@ body.immersive{background:#07060c}
 
 <div class="ov show" id="title">
   <div class="tbg"></div><div class="tshade"></div><div class="embers" id="embers"></div>
-  <div class="title-cast" aria-hidden="true"><canvas data-cast-preview="shaman" width="300" height="280"></canvas><canvas data-cast-preview="sword" width="330" height="300"></canvas><canvas data-cast-preview="archer" width="300" height="280"></canvas></div>
-  <div class="logo"><div class="l1">MAHA</div><div class="l2">COMBO</div><div class="l3">มหาคอมโบ · ฟันต่อกันเป็นท่าเดียว ยาวสุด 1 นาที</div></div>
-  <div class="tstart"><button class="go" id="bStart">⚔️ เริ่มเกม</button><div class="blink">กด Enter หรือคลิกเพื่อเริ่ม</div></div>
-  <div class="tver">v2.1 · มหาคอมโบ 2.5D</div>
+  <div class="title-cast" aria-hidden="true"><canvas data-cast-preview="sword" width="330" height="300"></canvas><canvas data-cast-preview="yak" width="330" height="300"></canvas></div>
+  <div class="logo"><div class="l1">MAHA</div><div class="l2">COMBO</div><div class="l3">ต้นแบบอนิเมะ 3D · นักดาบปะทะยักษ์</div></div>
+  <div class="tstart"><button class="go" id="bStart">⚔️ ลองฉากต่อสู้</button><div class="blink">กด Enter หรือคลิกเพื่อเริ่ม</div></div>
+  <div class="tver">ART TEST 01 · ANIME CEL-LOOK</div>
 </div>
 
 <div class="ov" id="editor"><div class="panel">
@@ -214,12 +221,13 @@ body.immersive{background:#07060c}
 </div></div>
 </div></div>
 
-<script src="viewport.js?v=20261213v21"></script>
-<script src="cast3d.js?v=20261213v21"></script>
-<script src="models3d.js?v=20261213v21"></script>
-<script src="stage3d.js?v=20261213v21"></script>
-<script src="portal3d.js?v=20261213v21"></script>
-<script src="screen-mode.js?v=20261213v21"></script>
-<script src="game.js?v=20261213v21"></script>
+<script src="viewport.js?v=anime01"></script>
+<script src="cast3d.js?v=anime01"></script>
+<script src="anime-cast.js?v=anime01"></script>
+<script src="models3d.js?v=anime01"></script>
+<script src="stage3d.js?v=anime01"></script>
+<script src="portal3d.js?v=anime01"></script>
+<script src="screen-mode.js?v=anime01"></script>
+<script src="game.js?v=anime01"></script>
 </body>
 </html>
