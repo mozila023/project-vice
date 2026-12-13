@@ -121,10 +121,26 @@ canvas,#touch{touch-action:none}
 
 @media(max-height:480px){.cls .pic{height:100px}.cls .pic img{max-height:95px}.cls b{font-size:18px}.panel{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.tbg,.logo,.logo::after,.tstart .go,.blink,.embers span,.cls .pic img,#touch .b.g.ready{animation:none!important}.card,.cls{transition:none!important}}
+
+.fs-control{position:fixed;z-index:15;top:max(9px,env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));width:43px;height:41px;display:grid;place-items:center;padding:0;font-size:26px;line-height:1;color:#f6e4b8;border:1px solid #845a57;border-radius:9px;background:#191627eb;box-shadow:0 3px 14px #0007}
+.fs-control:hover,.fs-control:focus-visible{outline:2px solid #ffc679;background:#45304b}
+.is-touch:not(.portrait-game) .fs-control{right:max(clamp(52px,14vh,94px),calc(env(safe-area-inset-right) + 48px))}
+body.immersive{background:#07060c}
+.tbg{background-image:url(assets/bg.webp);filter:brightness(.55) saturate(.83)}
+.tshade{background:radial-gradient(ellipse at 50% 54%,#a94f4222 5%,#23102066 48%,#0a0710e8 100%)}
+.title-cast{position:absolute;display:flex;inset:25% 8% 14%;align-items:flex-end;justify-content:center;gap:0;pointer-events:none;filter:drop-shadow(0 10px 18px #050206);overflow:hidden}
+.title-cast canvas{width:min(28%,320px);height:auto;max-height:98%;object-fit:contain;margin-inline:-1%;opacity:.95}
+.title-cast canvas:nth-child(2){width:min(32%,360px);position:relative;z-index:1;opacity:1}
+.cast-preview{display:block;width:auto;max-width:100%;height:100%;object-fit:contain}
+.npc-preview{width:88px;height:78px;object-fit:contain;flex:none}
+.portrait-game .cls .pic canvas{max-height:68px;max-width:72px}
+.portrait-game .title-cast{inset:34% 3% 22%}.portrait-game .title-cast canvas{width:34%}.portrait-game .title-cast canvas:nth-child(2){width:37%}
+@media(max-height:500px){.fs-control{width:37px;height:34px;font-size:21px}.logo .l1{font-size:clamp(28px,5vw,51px)}.logo .l2{font-size:clamp(36px,7vw,75px)}}
 </style>
 </head>
 <body>
 <div id="safeIn" aria-hidden="true"></div>
+<button id="fullscreen" class="fs-control" type="button" aria-label="เต็มจอ" aria-pressed="false" title="เต็มจอ">⛶</button>
 <div id="portraitHud" hidden><div id="portraitTitle">MAHA COMBO</div>
 <div class="ph-stat"><span id="phHP">HP</span><progress id="barHP" aria-label="พลังชีวิต" max="100" value="100" style="--bar:#ff7886"></progress></div>
 <div class="ph-stat"><span id="phCore">Core</span><progress id="barCore" aria-label="พลัง Core" max="100" value="0" style="--bar:#ffcc70"></progress></div>
@@ -145,9 +161,10 @@ canvas,#touch{touch-action:none}
 
 <div class="ov show" id="title">
   <div class="tbg"></div><div class="tshade"></div><div class="embers" id="embers"></div>
+  <div class="title-cast" aria-hidden="true"><canvas data-cast-preview="shaman" width="300" height="280"></canvas><canvas data-cast-preview="sword" width="330" height="300"></canvas><canvas data-cast-preview="archer" width="300" height="280"></canvas></div>
   <div class="logo"><div class="l1">MAHA</div><div class="l2">COMBO</div><div class="l3">มหาคอมโบ · ฟันต่อกันเป็นท่าเดียว ยาวสุด 1 นาที</div></div>
   <div class="tstart"><button class="go" id="bStart">⚔️ เริ่มเกม</button><div class="blink">กด Enter หรือคลิกเพื่อเริ่ม</div></div>
-  <div class="tver">v1.1 · มหาคอมโบ · แอนิเมชันและสัดส่วนใหม่</div>
+  <div class="tver">v2.0 · มหาคอมโบ 2.5D</div>
 </div>
 
 <div class="ov" id="editor"><div class="panel">
@@ -197,8 +214,11 @@ canvas,#touch{touch-action:none}
 </div></div>
 </div></div>
 
-<script src="viewport.js?v=20261213d"></script>
-<script src="rig.js?v=20261213d"></script>
-<script src="game.js?v=20261213d"></script>
+<script src="viewport.js?v=20261213v2"></script>
+<script src="cast3d.js?v=20261213v2"></script>
+<script src="models3d.js?v=20261213v2"></script>
+<script src="stage3d.js?v=20261213v2"></script>
+<script src="screen-mode.js?v=20261213v2"></script>
+<script src="game.js?v=20261213v2"></script>
 </body>
 </html>

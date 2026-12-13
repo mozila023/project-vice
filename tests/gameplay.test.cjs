@@ -65,9 +65,9 @@ test('exit requires the stage guardian; spawn stops at quota and scales within a
   assert.equal(g('quota'),52);
 });
 
-test('monster silhouettes exceed all player heights without extending strike width',()=>{
+test('player silhouettes exceed all monster heights without extending strike width',()=>{
  const g=game(),h=JSON.parse(g('JSON.stringify(ACTOR_HEIGHT)'));
- assert(Math.min(...['ghost','bird','skel','yak','golem'].map(id=>h[id]))>Math.max(h.sword,h.shaman,h.archer));
+ assert(Math.max(...['ghost','bird','skel','yak','golem'].map(id=>h[id]))<Math.min(h.sword,h.shaman,h.archer));
  for(const id of ['ghost','bird','skel','yak','golem']){
   const [w,strikeW,height]=JSON.parse(g(`JSON.stringify([ET.${id}.w,ET.${id}.strikeW,ET.${id}.h])`));
   assert(w>strikeW && height<h[id] && height>h[id]*.64,id);
